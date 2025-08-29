@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Star, ShoppingCart, Heart, Share2 } from 'lucide-react';
 import { Product } from '../types/Product';
+import { Comment } from '../types/Comment';
 import { useCart } from '../context/CartContext';
+import CommentSection from './CommentSection';
+import { commentsByProduct } from '../data/comments';
 
 interface ProductDetailProps {
   product: Product;
@@ -12,6 +15,9 @@ const ProductDetail = ({ product, onBack }: ProductDetailProps) => {
   const { addItem } = useCart();
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [comments, setComments] = useState<Comment[]>(
+    commentsByProduct[product.id] || []
+  );
 
   const discountPercentage = product.originalPrice 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -23,8 +29,17 @@ const ProductDetail = ({ product, onBack }: ProductDetailProps) => {
     }
   };
 
+  const handleAddComment = (newComment: Omit<Comment, 'id' | 'date'>) => {
+    const comment: Comment = {
+      ...newComment,
+      id: `c${Date.now()}`,
+      date: new Date().toISOString().split('T')[0]
+    };
+    setComments(prev => [comment, ...prev]);
+  };
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Back Button */}
       <button
         onClick={onBack}
@@ -161,7 +176,25 @@ const ProductDetail = ({ product, onBack }: ProductDetailProps) => {
           )}
         </div>
       </div>
-    </div>
+      </div>
+
+      {/* Comments Section */}
+      {/* <CommentSection
+        productId={product.id}
+        comments={comments}
+        onAddComment={handleAddComment}
+      /> */}
+
+      <iframe
+        src={"http://localhost:4000/widget?productId="+product.id}
+        width="100%"
+        height="650"
+        style={{border: 0, borderRadius: "12px", overflow: "hidden"}}
+        // style="border:0; border-radius:12px; overflow:hidden;"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </>
   );
 };
 
